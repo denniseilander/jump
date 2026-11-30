@@ -368,5 +368,13 @@ public final class JumpStore: @unchecked Sendable {
         }
         try? saveLocal()
         try? saveHistory()
+        let tunnels = self.tunnels
+        if tunnels.contains(where: { renames[$0.connectionID] != nil }) {
+            try? saveTunnels(tunnels.map { tunnel in
+                var tunnel = tunnel
+                tunnel.connectionID = renames[tunnel.connectionID] ?? tunnel.connectionID
+                return tunnel
+            })
+        }
     }
 }

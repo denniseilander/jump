@@ -36,6 +36,7 @@ public struct JumpPaths: Sendable, Hashable {
         return catalog.deletingLastPathComponent().appending(path: icon)
     }
     public var favorites: URL { support.appending(path: "favorites.json") }
+    public var tunnels: URL { support.appending(path: "tunnels.json") }
     public var backups: URL { support.appending(path: "Backups") }
     public var logs: URL { support.appending(path: "Logs") }
 

@@ -16,7 +16,7 @@ struct Jump: ParsableCommand {
         """,
         version: jumpVersion,
         subcommands: [
-            Connect.self, List.self, Show.self, Scan.self, Explain.self, Aliases.self, Ping.self,
+            Connect.self, List.self, Show.self, Scan.self, Explain.self, Aliases.self, Ping.self, TunnelCommand.self,
             Recent.self, History.self, Copy.self, Open.self,
             Init.self, Add.self, BulkAdd.self, Edit.self, Rename.self, Delete.self, Tag.self, Describe.self, SetClient.self,
             Clients.self, Tags.self, Environments.self, Doctor.self, Config.self, OpenConfig.self,
@@ -505,6 +505,49 @@ struct Ping: ParsableCommand {
             print(Terminal.green("✓") + " \(route) reachable in \(result.milliseconds) ms")
         }
         if !result.reachable { throw ExitCode(1) }
+    }
+}
+
+struct TunnelCommand: ParsableCommand {
+    static let configuration = CommandConfiguration(
+        commandName: "tunnel",
+        abstract: "Open the saved tunnels of a connection, or the ones you pass, until Ctrl-C.",
+        discussion: """
+          jump tunnel nw db prod                  the tunnels saved for it in the app
+          jump tunnel nw db prod -L 5433:5432     localhost:5433 → localhost:5432 on the server
+          jump tunnel nw gateway acc -D 1080      SOCKS proxy on 127.0.0.1:1080
+          """
+    )
+
+    @Argument(help: "Host alias or query.") var query: [String]
+    @Option(name: .customShort("L"), help: "Forward a local port: local:remote or local:host:remote.") var forward: [String] = []
+    @Option(name: .customShort("D"), help: "Open a SOCKS proxy on this local port.") var socks: [Int] = []
+
+    func run() throws {
+        let store = try loadStore()
+        let c = try findConnection(query, store: store)
+        var tunnels: [JumpTunnel] = []
+        for spec in forward {
+            guard let tunnel = JumpTunnel.parseForward(spec, connectionID: c.id) else {
+                throw ValidationError("-L \(spec): use local:remote or local:host:remote, e.g. 5433:5432")
+            }
+            tunnels.append(tunnel)
+        }
+        tunnels += socks.map { JumpTunnel(connectionID: c.id, kind: .socks, localPort: $0) }
+        if tunnels.isEmpty { tunnels = store.tunnels(of: c) }
+        guard !tunnels.isEmpty else {
+            Terminal.err("No saved tunnels for \(c.hostAlias). Add one in the app, or pass -L 5433:5432 or -D 1080.")
+            throw ExitCode(1)
+        }
+        if let error = tunnels.compactMap(\.validationError).first { throw ValidationError(error) }
+        for tunnel in tunnels { print(Terminal.green("→") + " \(tunnel.title)  \(Terminal.dim(tunnel.localAddress))") }
+        print(Terminal.dim("  via \(c.hostAlias) · Ctrl-C stops"))
+        fflush(stdout)
+        let args = ["ssh"] + JumpTunnel.sshArguments(alias: c.hostAlias, tunnels: tunnels, interactive: true)
+        let cArgs = args.map { strdup($0) } + [nil]
+        execv("/usr/bin/ssh", cArgs)
+        Terminal.err("jump: could not start /usr/bin/ssh: \(String(cString: strerror(errno)))")
+        throw ExitCode(1)
     }
 }
 
