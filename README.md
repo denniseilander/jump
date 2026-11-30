@@ -1,10 +1,10 @@
-# Jump
+# Jump SSH
 
 A native macOS app and command-line tool for finding, managing and opening SSH connections.
 
-![Jump showing a client with its connections per environment](docs/app.png)
+![Jump SSH showing a client with its connections per environment](docs/app.png)
 
-Jump organises the hosts in your OpenSSH config by client, environment, role and tag, and gets
+Jump SSH organises the hosts in your OpenSSH config by client, environment, role and tag, and gets
 you into the right one fast:
 
 ```bash
@@ -89,8 +89,8 @@ There is no signed download: you build it yourself, which takes a minute.
 
 ```bash
 xcode-select --install      # once, skip if the Command Line Tools are already there
-git clone https://github.com/denniseilander/jump.git && cd jump
-make install                # builds Jump.app and installs it to /Applications
+git clone https://github.com/denniseilander/jump-ssh.git && cd jump-ssh
+make install                # builds Jump SSH.app and installs it to /Applications
 make cli                    # puts `jump` on your PATH (asks for your password)
 ```
 
@@ -100,7 +100,7 @@ Update later with `git pull && make install`.
 
 ```bash
 make test       # JumpCore test suite
-make install    # release build, installed to /Applications/Jump.app
+make install    # release build, installed to /Applications/Jump SSH.app
 make cli        # point /usr/local/bin/jump at the CLI inside the app (asks for your password)
 make app        # debug build of "Jump Dev" in build/
 make qa         # run Jump Dev against made-up fixtures (see below)

@@ -11,7 +11,7 @@ if [ "$VARIANT" = "dev" ]; then
   SCHEME="jump-dev"
   ICON="Resources/AppIcon-Dev.png"
 else
-  NAME="Jump"
+  NAME="Jump SSH"
   BUNDLE_ID="io.github.denniseilander.jump.app"
   DEFAULTS="io.github.denniseilander.jump"
   SCHEME="jump"

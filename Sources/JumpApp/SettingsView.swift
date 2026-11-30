@@ -255,7 +255,7 @@ struct CLISettings: View {
                         .disabled(CLIStatus.bundledCLI == nil)
                 }
                 if cli.state == .legacy {
-                    Text("\(cli.path ?? "jump") is an older jump binary. Reinstalling replaces it with a link to the CLI inside Jump.app (asks for your password).")
+                    Text("\(cli.path ?? "jump") is an older jump binary. Reinstalling replaces it with a link to the CLI inside Jump SSH.app (asks for your password).")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }

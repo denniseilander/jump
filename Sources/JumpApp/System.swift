@@ -264,7 +264,7 @@ struct CLIStatus: Equatable {
     }
 
     static func install(to path: String = "/usr/local/bin/jump") throws {
-        guard let source = bundledCLI else { throw TerminalError(message: "This build of Jump.app does not contain the jump CLI") }
+        guard let source = bundledCLI else { throw TerminalError(message: "This build of Jump SSH.app does not contain the jump CLI") }
         let script = "do shell script \"mkdir -p /usr/local/bin && ln -sf \(shellQuote(source.path(percentEncoded: false))) \(shellQuote(path))\" with administrator privileges"
         try run("/usr/bin/osascript", ["-e", script])
     }

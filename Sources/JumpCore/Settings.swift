@@ -12,7 +12,7 @@ public enum Settings {
     public static var isDevBuild: Bool { suiteName.hasSuffix(".dev") }
 
     public static var appName: String {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String ?? "Jump"
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String ?? "Jump SSH"
     }
     public static var defaults: UserDefaults { UserDefaults(suiteName: suiteName) ?? .standard }
 

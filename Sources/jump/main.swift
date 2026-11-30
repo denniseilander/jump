@@ -12,7 +12,7 @@ struct Jump: ParsableCommand {
           jump                       interactive picker (recent first)
           jump -                     reconnect to the last host
           jump copy acme db prod     copy the ssh command
-          jump open acme web prod    show it in Jump.app
+          jump open acme web prod    show it in Jump SSH.app
         """,
         version: jumpVersion,
         subcommands: [
@@ -411,7 +411,7 @@ struct Scan: ParsableCommand {
         ] + files.map { ("File", "\(p.abbreviate($0))  \(scan.files[$0] ?? 0) hosts") } + [
             ("Hosts found", "\(out.hosts)"),
             ("Managed", "\(out.managed)"),
-            ("Native", "\(out.native)" + (out.native > 0 ? "  enrich them in Jump.app › Import SSH config" : "")),
+            ("Native", "\(out.native)" + (out.native > 0 ? "  enrich them in Jump SSH.app › Import SSH config" : "")),
             ("Patterns", "\(out.patterns)"),
             ("Invalid", "\(out.invalid)"),
             ("Catalog", p.abbreviate(p.catalog) + (store.catalogExists ? "" : "  (derived, not written yet — jump init)")),
@@ -641,13 +641,13 @@ func openInApp(path: String, query: [URLQueryItem] = []) throws {
     try process.run()
     process.waitUntilExit()
     guard process.terminationStatus == 0 else {
-        Terminal.err("Could not open Jump.app — is it installed? (\(url.absoluteString))")
+        Terminal.err("Could not open Jump SSH.app — is it installed? (\(url.absoluteString))")
         throw ExitCode(1)
     }
 }
 
 struct Open: ParsableCommand {
-    static let configuration = CommandConfiguration(abstract: "Show a connection, client or search in Jump.app.")
+    static let configuration = CommandConfiguration(abstract: "Show a connection, client or search in Jump SSH.app.")
 
     @Argument(help: "Host alias, client code or query; empty opens the app.") var query: [String] = []
     @Flag(help: "Open the editor for the connection.") var edit = false
@@ -844,10 +844,10 @@ struct BulkAdd: ParsableCommand {
 }
 
 struct Edit: ParsableCommand {
-    static let configuration = CommandConfiguration(abstract: "Edit a connection in $EDITOR (or in Jump.app with --app), then validate.")
+    static let configuration = CommandConfiguration(abstract: "Edit a connection in $EDITOR (or in Jump SSH.app with --app), then validate.")
 
     @Argument(help: "Host alias or query.") var query: [String]
-    @Flag(help: "Open the editor in Jump.app instead.") var app = false
+    @Flag(help: "Open the editor in Jump SSH.app instead.") var app = false
 
     func run() throws {
         let store = try loadStore()
@@ -1046,7 +1046,7 @@ struct Doctor: ParsableCommand {
 
 struct Config: ParsableCommand {
     static let configuration = CommandConfiguration(
-        abstract: "View or change preferences shared with Jump.app.",
+        abstract: "View or change preferences shared with Jump SSH.app.",
         discussion: "jump config · jump config get terminal · jump config set connect-timeout 25 · jump config unset terminal"
     )
 

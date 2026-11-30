@@ -18,12 +18,13 @@ run: app ## Assemble Jump Dev and launch it against your real ~/.ssh
 install: ## Build release, install to /Applications and open it
 	./scripts/build-app.sh release
 	osascript -e 'tell application id "io.github.denniseilander.jump.app" to quit' 2>/dev/null || true
-	@while pgrep -f "/Applications/Jump.app/Contents/MacOS/Jump" >/dev/null; do sleep 0.2; done
-	ditto build/Jump.app /Applications/Jump.app
-	open /Applications/Jump.app
+	@while pgrep -f "/Applications/Jump( SSH)?.app/Contents/MacOS/" >/dev/null; do sleep 0.2; done
+	rm -rf /Applications/Jump.app
+	ditto "build/Jump SSH.app" "/Applications/Jump SSH.app"
+	open "/Applications/Jump SSH.app"
 
-cli: ## Point /usr/local/bin/jump at the CLI inside /Applications/Jump.app (asks for your password)
-	osascript -e 'do shell script "if [ -e /usr/local/bin/jump ] && [ ! -L /usr/local/bin/jump ]; then mv /usr/local/bin/jump /usr/local/bin/jump-legacy; fi; ln -sfn /Applications/Jump.app/Contents/Resources/jump /usr/local/bin/jump" with administrator privileges'
+cli: ## Point /usr/local/bin/jump at the CLI inside /Applications/Jump SSH.app (asks for your password)
+	osascript -e 'do shell script "if [ -e /usr/local/bin/jump ] && [ ! -L /usr/local/bin/jump ]; then mv /usr/local/bin/jump /usr/local/bin/jump-legacy; fi; ln -sfn \"/Applications/Jump SSH.app/Contents/Resources/jump\" /usr/local/bin/jump" with administrator privileges'
 
 qa: ## Run Jump Dev against made-up fixtures in /tmp/jump-qa (Tools/qa/README.md)
 	./Tools/qa/qa.sh up
