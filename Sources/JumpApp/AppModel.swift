@@ -4,7 +4,7 @@ import Observation
 import SwiftUI
 
 enum Route: Hashable {
-    case welcome, favorites, recent, history, clients, environments, tags, identities, importSSH
+    case welcome, favorites, recent, history, clients, environments, tags, identities, tunnels, importSSH
     case client(String)
 }
 
@@ -1018,6 +1018,7 @@ extension Route {
         case .environments: "environments"
         case .tags: "tags"
         case .identities: "identities"
+        case .tunnels: "tunnels"
         case .importSSH: "import"
         }
     }
@@ -1027,7 +1028,7 @@ extension Route {
             self = .client(String(storageKey.dropFirst(7)))
             return
         }
-        let all: [Route] = [.welcome, .favorites, .recent, .history, .clients, .environments, .tags, .identities, .importSSH]
+        let all: [Route] = [.welcome, .favorites, .recent, .history, .clients, .environments, .tags, .identities, .tunnels, .importSSH]
         guard let match = all.first(where: { $0.storageKey == storageKey }) else { return nil }
         self = match
     }

@@ -68,6 +68,7 @@ struct ContentView: View {
         case .environments: return "Environments"
         case .tags: return "Tags"
         case .identities: return "Identities"
+        case .tunnels: return "Tunnels"
         case .importSSH: return "Import from SSH config"
         case .client(let id): return model.client(id)?.name ?? "Client"
         }
@@ -83,6 +84,7 @@ struct ContentView: View {
         case .environments: return "Shared by all clients · order sets matrix columns"
         case .tags: return "Names and aliases are matched by jump search"
         case .identities: return "Keys found in ~/.ssh · contents are never read"
+        case .tunnels: return "Stored on this Mac only · bound to 127.0.0.1"
         case .importSSH: return "Nothing is written until you confirm"
         case .client(let id):
             guard let client = model.client(id) else { return "" }
@@ -110,6 +112,7 @@ struct MainView: View {
             case .environments: EnvironmentsView()
             case .tags: TagsView()
             case .identities: IdentitiesView()
+            case .tunnels: TunnelsView()
             case .importSSH: ImportView()
             }
         }

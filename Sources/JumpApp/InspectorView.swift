@@ -304,6 +304,12 @@ struct ClientDetail: View {
                         }
                     }
                 }
+                let tunnels = model.tunnels.saved.filter { tunnel in list.contains { $0.id == tunnel.connectionID } }
+                if !tunnels.isEmpty {
+                    InspectorSection(title: "Tunnels") {
+                        ForEach(tunnels) { TunnelRow(tunnel: $0, showConnection: true) }
+                    }
+                }
                 InspectorSection(title: "From the terminal") {
                     TerminalBlock(lines: ["jump \(client.code) <role> <env>", "jump list \(client.code)"], copyable: false)
                 }

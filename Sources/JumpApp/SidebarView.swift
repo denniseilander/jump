@@ -99,6 +99,11 @@ struct SidebarView: View {
                             count: model.missingIdentityCount > 0 ? "\(model.missingIdentityCount) missing" : "\(model.identities.count)",
                             countColor: model.missingIdentityCount > 0 ? .jErr : .jInk3
                         )
+                        navRow(
+                            "Tunnels", "arrow.left.arrow.right", .jOk, .tunnels,
+                            count: model.tunnels.active.isEmpty ? "\(model.tunnels.saved.count)" : "\(model.tunnels.active.count) active",
+                            countColor: model.tunnels.active.isEmpty ? .jInk3 : .jOk
+                        )
                         navRow("Import SSH config", "square.and.arrow.down", .jAcc, .importSSH, count: nil)
                     }
                 }

@@ -239,3 +239,78 @@ private struct MenuSection<Content: View>: View {
         .jHairline(.bottom)
     }
 }
+
+struct TunnelsView: View {
+    @Environment(AppModel.self) private var model
+    @State private var activeOnly = false
+
+    var body: some View {
+        let shown = model.tunnels.saved.filter { !activeOnly || model.tunnels.status($0).isActive }
+        let groups = Dictionary(grouping: shown) { tunnel in model.connection(tunnel.connectionID).flatMap(model.client(for:))?.id ?? "" }
+        let clients = model.sortedClients.filter { groups[$0.id] != nil }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack {
+                    JSegmented(options: [("All", false), ("Active", true)], selection: $activeOnly)
+                    Spacer()
+                    if !model.tunnels.active.isEmpty {
+                        Button("Stop All") { model.tunnels.active.forEach(model.tunnels.stop) }.buttonStyle(.jSecondary)
+                    }
+                }
+                ForEach(clients) { client in
+                    TunnelGroup(client: client, tunnels: groups[client.id] ?? [])
+                }
+                if let loose = groups[""], !loose.isEmpty {
+                    TunnelGroup(client: nil, tunnels: loose)
+                }
+                if shown.isEmpty {
+                    ContentUnavailableView(
+                        activeOnly ? "No active tunnels" : "No tunnels yet",
+                        systemImage: "arrow.left.arrow.right",
+                        description: Text(activeOnly ? "Start one here or from the menu bar." : "Open a connection and add a port forward or SOCKS proxy under Tunnels.")
+                    )
+                    .padding(.top, 40)
+                }
+            }
+            .padding(.horizontal, 22)
+            .padding(.vertical, 14)
+        }
+    }
+}
+
+private struct TunnelGroup: View {
+    let client: JumpClient?
+    let tunnels: [JumpTunnel]
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let byConnection = Dictionary(grouping: tunnels, by: \.connectionID)
+        let connections = model.connections.filter { byConnection[$0.id] != nil }
+        VStack(alignment: .leading, spacing: 8) {
+            Button { if let client { model.openClient(client.id) } } label: {
+                HStack(spacing: 8) {
+                    ClientBadge(client: client)
+                    Text(client?.name ?? "Other connections").font(.system(size: 14, weight: .semibold))
+                }
+            }
+            .buttonStyle(.jRow)
+            ForEach(connections) { connection in
+                VStack(alignment: .leading, spacing: 8) {
+                    Button { model.select(connection) } label: {
+                        HStack(spacing: 6) {
+                            EnvDot(env: model.environment(for: connection), size: 7)
+                            Text(connection.hostAlias).font(.mono(12))
+                            Text(connection.resolvedRole).font(.system(size: 12)).foregroundStyle(Color.jInk2)
+                        }
+                    }
+                    .buttonStyle(.jRow)
+                    ForEach(byConnection[connection.id] ?? []) { TunnelRow(tunnel: $0) }
+                        .padding(.leading, 13)
+                }
+                .padding(12)
+                .background(model.selection == connection.id ? Color.jAcc.opacity(0.06) : Color.jBg2, in: RoundedRectangle(cornerRadius: 8))
+                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color.jLine))
+            }
+        }
+    }
+}
