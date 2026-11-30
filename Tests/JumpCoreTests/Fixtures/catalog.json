@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "clients": [
+    { "id": "northwind-rental", "name": "Northwind Rental", "code": "NW", "aliases": ["northwind", "rental"] },
+    { "id": "fjord", "name": "Fjord", "code": "fj", "aliases": [] }
+  ],
+  "environments": [
+    { "id": "test", "name": "Test", "code": "test", "aliases": ["testing"] },
+    { "id": "acc", "name": "Acceptatie", "code": "acc", "aliases": ["accept", "acceptance"] },
+    { "id": "prod", "name": "Production", "code": "prod", "aliases": ["production", "live"] }
+  ],
+  "tags": [
+    { "id": "gateway", "name": "gateway", "aliases": ["gate", "gw"] },
+    { "id": "hub", "name": "hub", "aliases": [] },
+    { "id": "web", "name": "web", "aliases": ["www"] },
+    { "id": "backend", "name": "backend", "aliases": ["api"] }
+  ]
+}
