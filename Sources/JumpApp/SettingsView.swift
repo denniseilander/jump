@@ -1,5 +1,6 @@
 import AppKit
 import JumpCore
+import ServiceManagement
 import SwiftUI
 
 struct SettingsView: View {
@@ -95,6 +96,7 @@ struct GeneralSettings: View {
                 Text("Show in menu bar")
                 Text("Favourites, Quick Jump and your tunnels, also when the window is closed")
             }
+            OpenAtLoginToggle()
             Picker("Appearance", selection: $appearance) {
                 Text("Match System").tag("system")
                 Text("Light").tag("light")
@@ -403,5 +405,34 @@ struct BackupSettings: View {
         } catch {
             model.show(error.localizedDescription, error: true)
         }
+    }
+}
+
+struct OpenAtLoginToggle: View {
+    @State private var status = SMAppService.mainApp.status
+    @State private var error: String?
+
+    var body: some View {
+        Toggle(isOn: Binding(get: { status == .enabled || status == .requiresApproval }, set: set)) {
+            Text("Open at login")
+            if status == .requiresApproval {
+                Text("Allow \(Settings.appName) under System Settings › General › Login Items")
+            } else if let error {
+                Text(error).foregroundStyle(Color.jErr)
+            }
+        }
+        if status == .requiresApproval {
+            Button("Open Login Items…") { SMAppService.openSystemSettingsLoginItems() }.buttonStyle(.jLink)
+        }
+    }
+
+    private func set(_ on: Bool) {
+        do {
+            if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
+            error = nil
+        } catch {
+            self.error = error.localizedDescription
+        }
+        status = SMAppService.mainApp.status
     }
 }
