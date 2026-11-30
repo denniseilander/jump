@@ -6,6 +6,7 @@ import SwiftUI
 struct JumpApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @State private var model: AppModel
+    @AppStorage("menuBar.show", store: Settings.defaults) private var showMenuBar = true
 
     init() {
         let model = AppModel()
@@ -59,7 +60,7 @@ struct JumpApp: App {
                 .environment(model)
         }
 
-        MenuBarExtra {
+        MenuBarExtra(isInserted: $showMenuBar) {
             MenuBarContent()
                 .environment(model)
         } label: {

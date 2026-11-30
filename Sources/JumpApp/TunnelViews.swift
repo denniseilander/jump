@@ -139,12 +139,39 @@ struct MenuBarLabel: View {
     var body: some View {
         if active > 0 {
             HStack(spacing: 3) {
-                Image(systemName: "point.3.filled.connected.trianglepath.dotted")
+                Image(nsImage: Self.glyph(active: true))
                 Text("\(active)").monospacedDigit()
             }
         } else {
-            Image(systemName: "point.3.connected.trianglepath.dotted")
+            Image(nsImage: Self.glyph(active: false))
         }
+    }
+
+    static func glyph(active: Bool) -> NSImage {
+        let image = NSImage(size: NSSize(width: 18, height: 18), flipped: false) { _ in
+            NSColor.black.set()
+            let line = NSBezierPath()
+            line.lineWidth = 1.7
+            line.lineCapStyle = .round
+            line.lineJoinStyle = .round
+            line.move(to: NSPoint(x: 2.4, y: 7.0))
+            line.line(to: NSPoint(x: 4.6, y: 4.9))
+            line.line(to: NSPoint(x: 2.4, y: 2.8))
+            line.move(to: NSPoint(x: 6.7, y: 4.8))
+            line.curve(to: NSPoint(x: 13.4, y: 11.9), controlPoint1: NSPoint(x: 9.9, y: 5.3), controlPoint2: NSPoint(x: 11.4, y: 10.6))
+            line.stroke()
+            let dot = NSRect(x: 12.8, y: 11.3, width: 4, height: 4)
+            if active {
+                NSBezierPath(ovalIn: dot).fill()
+            } else {
+                let ring = NSBezierPath(ovalIn: dot.insetBy(dx: 0.5, dy: 0.5))
+                ring.lineWidth = 1.0
+                ring.stroke()
+            }
+            return true
+        }
+        image.isTemplate = true
+        return image
     }
 }
 

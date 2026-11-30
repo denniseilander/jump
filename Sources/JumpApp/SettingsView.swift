@@ -48,6 +48,7 @@ struct GeneralSettings: View {
     @AppStorage("appearance", store: Settings.defaults) private var appearance = "system"
     @AppStorage("ssh.precheckSeconds", store: Settings.defaults) private var precheck = 3.0
     @AppStorage("appIcon", store: Settings.defaults) private var appIcon = AppIconChoice.blue.rawValue
+    @AppStorage("menuBar.show", store: Settings.defaults) private var showMenuBar = true
     @State private var hotKey = HotKey.current
     @State private var recording = false
     @State private var monitor: Any?
@@ -90,6 +91,10 @@ struct GeneralSettings: View {
                 }
             }
             Text("Works from any app.").font(.caption).foregroundStyle(.secondary)
+            Toggle(isOn: $showMenuBar) {
+                Text("Show in menu bar")
+                Text("Favourites, Quick Jump and your tunnels, also when the window is closed")
+            }
             Picker("Appearance", selection: $appearance) {
                 Text("Match System").tag("system")
                 Text("Light").tag("light")
