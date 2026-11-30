@@ -42,6 +42,19 @@ public struct Catalog: Codable, Hashable, Sendable {
         return environments.first { $0.code.lowercased() == code } ?? environments.first { $0.aliases.contains { $0.lowercased() == code } }
     }
 
+    @discardableResult
+    public mutating func appendEnvironment(_ environment: JumpEnvironment) -> JumpEnvironment {
+        var environment = environment
+        let base = environment.id
+        var n = 2
+        while environments.contains(where: { $0.id == environment.id }) {
+            environment.id = "\(base)-\(n)"
+            n += 1
+        }
+        environments.append(environment)
+        return environment
+    }
+
     public func tag(named name: String) -> JumpTag? {
         let name = name.lowercased()
         return tags.first { $0.name.lowercased() == name } ?? tags.first { $0.aliases.contains { $0.lowercased() == name } }
@@ -56,7 +69,7 @@ public struct Catalog: Codable, Hashable, Sendable {
                 result.clients.append(JumpClient(id: id, name: name, code: connection.shortCode ?? slug(name)))
             }
             if let env = connection.environmentCode, !env.isEmpty, result.environment(code: env) == nil {
-                result.environments.append(.standard(code: env))
+                result.appendEnvironment(.standard(code: env))
             }
             for tag in connection.displayTags where result.tag(named: tag) == nil {
                 result.tags.append(JumpTag(name: tag.lowercased()))

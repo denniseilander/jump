@@ -136,7 +136,7 @@ public extension JumpStore {
             catalog.clients.append(JumpClient(name: candidate.clientName, code: clientCode(candidate.clientName)))
         }
         for candidate in chosen {
-            if catalog.environment(code: candidate.environmentCode) == nil { catalog.environments.append(.standard(code: candidate.environmentCode)) }
+            if catalog.environment(code: candidate.environmentCode) == nil { catalog.appendEnvironment(.standard(code: candidate.environmentCode)) }
             for tag in candidate.tags.split(whereSeparator: { $0 == "," || $0.isWhitespace }).map({ $0.lowercased() }) where catalog.tag(named: tag) == nil {
                 catalog.tags.append(JumpTag(name: tag))
             }

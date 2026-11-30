@@ -782,7 +782,8 @@ final class AppModel {
         let used = Set(catalog.environments.map(\.hue))
         let hue = JumpEnvironment.palette.first { !used.contains($0) } ?? 145
         let env = JumpEnvironment(id: code, name: code == "staging" ? "Staging" : code, code: code, aliases: code == "staging" ? ["stage"] : [], hue: hue)
-        if updateCatalog("Added \(env.name)", { $0.environments.append(env) }) { inspector = .environment(env.id) }
+        var added = env
+        if updateCatalog("Added \(env.name)", { added = $0.appendEnvironment(env) }) { inspector = .environment(added.id) }
     }
 
     func removeEnvironment(_ id: String, moveTo target: String?) {
