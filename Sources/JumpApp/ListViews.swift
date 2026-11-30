@@ -206,10 +206,16 @@ struct ClientsTableView: View {
                                 AnyView(Text(client.name).fontWeight(.medium).lineLimit(1)),
                                 AnyView(Text(client.kind.rawValue).foregroundStyle(Color.jInk2).lineLimit(1)),
                                 AnyView(Text("\(model.connections(of: client).count)").monospacedDigit()),
-                                AnyView(HStack(spacing: 8) {
-                                    ForEach(envs(of: client)) { env in
-                                        HStack(spacing: 4) { EnvDot(env: env, size: 7); Text(env.code) }
+                                AnyView(ViewThatFits(in: .horizontal) {
+                                    HStack(spacing: 8) {
+                                        ForEach(envs(of: client)) { env in
+                                            HStack(spacing: 4) { EnvDot(env: env, size: 7); Text(env.code) }.fixedSize()
+                                        }
                                     }
+                                    HStack(spacing: 4) {
+                                        ForEach(envs(of: client)) { env in EnvDot(env: env, size: 7) }
+                                    }
+                                    .help(envs(of: client).map(\.code).joined(separator: " · "))
                                 }
                                 .font(.system(size: 12))),
                                 AnyView(Text(relative(model.lastUsed(client))).font(.system(size: 12)).foregroundStyle(Color.jInk2)),
@@ -267,7 +273,7 @@ struct ClientColumnsRow: View {
     let cells: [AnyView]
     @State private var hovering = false
 
-    private static let widths: [(fixed: CGFloat?, flex: CGFloat)] = [(24, 0), (48, 0), (nil, 1.6), (nil, 1), (90, 0), (nil, 1), (110, 0)]
+    private static let widths: [(fixed: CGFloat?, flex: CGFloat)] = [(24, 0), (48, 0), (nil, 1.6), (nil, 1), (90, 0), (nil, 1.4), (110, 0)]
 
     var body: some View {
         GeometryReader { geometry in
