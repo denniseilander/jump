@@ -139,15 +139,18 @@ struct MenuBarLabel: View {
     var body: some View {
         if active > 0 {
             HStack(spacing: 3) {
-                Image(nsImage: Self.glyph(active: true))
+                Image(nsImage: Self.activeGlyph)
                 Text("\(active)").monospacedDigit()
             }
         } else {
-            Image(nsImage: Self.glyph(active: false))
+            Image(nsImage: Self.idleGlyph)
         }
     }
 
-    static func glyph(active: Bool) -> NSImage {
+    private static let idleGlyph = glyph(active: false)
+    private static let activeGlyph = glyph(active: true)
+
+    private static func glyph(active: Bool) -> NSImage {
         let image = NSImage(size: NSSize(width: 18, height: 18), flipped: false) { _ in
             NSColor.black.set()
             let line = NSBezierPath()

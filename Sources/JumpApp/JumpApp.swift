@@ -60,7 +60,7 @@ struct JumpApp: App {
                 .environment(model)
         }
 
-        MenuBarExtra(isInserted: $showMenuBar) {
+        MenuBarExtra(isInserted: Binding(get: { showMenuBar }, set: { _ in })) {
             MenuBarContent()
                 .environment(model)
         } label: {
