@@ -92,6 +92,7 @@ enum ClientLayout: String { case grid, list }
 @MainActor
 final class AppModel {
     let store: JumpStore
+    let tunnels: TunnelManager
     private(set) var connections: [JumpConnection] = []
     private(set) var catalog = Catalog()
     private(set) var history: [JumpHistoryEntry] = []
@@ -129,6 +130,7 @@ final class AppModel {
 
     init(store: JumpStore = JumpStore()) {
         self.store = store
+        tunnels = TunnelManager(store: store)
         clientLayout = ClientLayout(rawValue: Settings.defaults.string(forKey: "ui.clientLayout") ?? "") ?? .grid
         applyWriterSettings()
         reload()
@@ -141,6 +143,7 @@ final class AppModel {
         } else if let first = pinnedClients.first ?? sortedClients.first?.id {
             openClient(first)
         }
+        tunnels.alias = { [weak self] id in self?.connection(id)?.hostAlias }
         startWatching()
     }
 
@@ -167,6 +170,7 @@ final class AppModel {
         history = store.history
         favorites = store.favorites
         pinnedClients = store.local.pinnedClients
+        tunnels.refresh()
         configExists = store.revision.exists
         includeOK = SSHInclude.isIncluded(paths: store.paths)
         identities = IdentityScanner.scan(connections: connections, paths: store.paths, extra: IdentityScanner.keysOnDisk(paths: store.paths))

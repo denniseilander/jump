@@ -58,6 +58,14 @@ struct JumpApp: App {
             SettingsView()
                 .environment(model)
         }
+
+        MenuBarExtra {
+            MenuBarContent()
+                .environment(model)
+        } label: {
+            MenuBarLabel(active: model.tunnels.active.count)
+        }
+        .menuBarExtraStyle(.window)
     }
 }
 
@@ -89,4 +97,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
+
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        guard let tunnels = Self.model?.tunnels, !tunnels.active.isEmpty else { return .terminateNow }
+        let alert = NSAlert()
+        let count = tunnels.active.count
+        alert.messageText = count == 1 ? "Stop 1 tunnel and quit?" : "Stop \(count) tunnels and quit?"
+        alert.informativeText = tunnels.active.map(\.title).joined(separator: ", ")
+        alert.addButton(withTitle: "Stop and Quit")
+        alert.addButton(withTitle: "Cancel")
+        guard alert.runModal() == .alertFirstButtonReturn else { return .terminateCancel }
+        tunnels.stopAll()
+        return .terminateNow
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        Self.model?.tunnels.stopAll()
+    }
 }

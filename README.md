@@ -35,6 +35,10 @@ option. Delete Jump and `ssh` still works.
   permissions, fingerprints — private keys are never read) and client icons.
 - **Terminals.** Opens connections in Warp, Terminal, iTerm2, Ghostty, WezTerm or a custom
   command.
+- **Tunnels.** Save port forwards and SOCKS proxies per connection and start them with one
+  click. They run in the background, reconnect when the network drops, and the menu bar shows
+  how many are up. They bind to 127.0.0.1 only and are stored on this Mac alone
+  (`~/Library/Application Support/Jump/tunnels.json`), never in `jump.conf`.
 - **Reachability first.** Before ssh starts, Jump tries the host (or its first ProxyJump hop)
   for a few seconds and says "not reachable — VPN off?" instead of leaving you at a silent
   prompt until ConnectTimeout. `--no-check` or `jump config set precheck 0` skips it.
@@ -70,6 +74,7 @@ jump list --client acme     # grouped list; also --env, --tag, --json
 jump show acme-web-prod     # details and the SSH block
 jump explain acme web prod  # why a query matches what it matches
 jump ping acme web prod     # TCP check, via the first ProxyJump hop if there is one
+jump tunnel acme db prod    # the tunnels saved for it, until Ctrl-C; or -L 5433:5432 / -D 1080
 jump recent 2               # reconnect to the 2nd most recent host
 jump copy acme web prod     # copy the ssh command
 jump add                    # add a connection (asks for what you don't pass)

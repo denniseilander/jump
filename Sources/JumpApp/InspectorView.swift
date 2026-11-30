@@ -168,6 +168,7 @@ struct ConnectionDetail: View {
                         }
                     }
                 }
+                TunnelsSection(connection: connection)
                 InspectorSection(title: "From the terminal") {
                     TerminalBlock(lines: [command])
                     let unique = model.resolvesUniquely(connection)
